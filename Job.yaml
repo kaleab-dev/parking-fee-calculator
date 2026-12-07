@@ -1,0 +1,14 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: parking-calculation-job
+spec:
+  template:
+    spec:
+      containers:
+      - name: parking-container
+        image: parking:1.0
+        imagePullPolicy: Never
+        args: ["2", "30"]
+      restartPolicy: Never
+  backoffLimit: 4
