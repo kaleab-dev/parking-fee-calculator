@@ -1,0 +1,25 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    # Fix Windows line endings in bash scripts so they run smoothly on GitHub's Linux servers
+    - name: Fix line endings
+      run: sed -i 's/\r$//' test.sh
+
+    - name: Build Docker image
+      run: docker build -t parking:1.0 .
+
+    - name: Run automated tests
+      run: bash test.sh
