@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Airport Parking Calculator</title>
+  
+  <!-- Links your separate CSS file -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <h1>Airport Parking Fee Calculator</h1>
+  <p>Calculates your parking fee using the C program in our Docker image.</p>
+
+  <!-- The two inputs for your application -->
+  <label>Hours
+    <input type="text" id="hours" value="2">
+  </label>
+
+  <label>Minutes
+    <input type="text" id="minutes" value="30">
+  </label>
+
+  <button onclick="calculate()">Calculate</button>
+
+  <!-- The answer will be written here -->
+  <p id="result"></p>
+
+  <script>
+    function calculate() {
+      // 1. Read what the user typed
+      var hrs = document.getElementById("hours").value;
+      var mins = document.getElementById("minutes").value;
+
+      // 2. Ask our Python server to run the C program via URL params
+      var url = "/calculate?hrs=" + encodeURIComponent(hrs) +
+                "&mins=" + encodeURIComponent(mins);
+
+      fetch(url)
+        .then(function (response) { return response.json(); })
+        // Expecting json output format: {"ok": true, "output": "The total amount is 7.00 Euros.\n"}
+        .then(function (data) {
+          var result = document.getElementById("result");
+          result.className = data.ok ? "" : "error";
+
+          // If the C program reported an input validation error, just display the raw text error message
+          if (!data.ok) {
+            result.textContent = data.output;
+            return;
+          }
+
+          // If successful, just print the clean sentence generated from stdout
+          result.textContent = data.output;
+        });
+    }
+  </script>
+</body>
+</html>
