@@ -1,0 +1,44 @@
+# Second automation pipeline to verify the python server and frontend dashboard
+name: Web Server Test Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  run-web-checks:
+    runs-on: ubuntu-latest
+    steps:
+      # Pull the repository code down to the automated runner
+      - uses: actions/checkout@v4
+
+      - name: Build Parking Container Image
+        # server.py triggers "docker run parking:1.0", so we build it on the VM first
+        run: docker build -t parking:1.0 .
+
+      - name: Start Python Backend and Verify Endpoints
+        run: |
+          # Keep the exit status code of test-web.sh intact through the pipe
+          set -o pipefail
+          
+          # Launch the server in the background
+          python server.py &
+          
+          # Wait loop to make sure the web app starts listening on port 8000
+          for i in {1..10}; do
+            curl -s http://localhost:8000 > /dev/null && break
+            sleep 1
+          done
+          
+          # Clean cross-platform line breaks if needed, then execute web assertions
+          sed -i 's/\r$//' test-web.sh
+          sh test-web.sh | tee web-output-logs.txt
+
+      - name: Save Verification Logs Artifact
+        # This step runs even if the tests fail so we can review the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-test-logs
+          path: web-output-logs.txt
