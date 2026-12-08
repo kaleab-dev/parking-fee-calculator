@@ -1,13 +1,38 @@
+# Automated background clock runner to check parking fees every minute
+
+# The Kubernetes API group and version for scheduled cron tasks
+apiVersion: batch/v1
+# Tells the cluster that this resource runs on a time schedule
+kind: CronJob
+metadata:
+  # The unique tracking name for our automated resource
+  name: parking-cron
+  # Group label connecting this to our other project files
+  labels:
+    app: parking-app
 spec:
-  # run this automated calculator check every minute
+  # Run this automated calculator check every minute
   schedule: "*/1 * * * *"
+  # Keep the last 3 successful jobs in history to view logs
+  successfulJobsHistoryLimit: 3
+  # Keep the last 1 failed job for debugging purposes
+  failedJobsHistoryLimit: 1
+  # The blueprint configuration for the job being created
   jobTemplate:
     spec:
+      # Block container execution retries if an error occurs
+      backoffLimit: 0
+      # The blueprint configuration for the pod environment
       template:
         spec:
+          # Shut down the environment when the application exits cleanly
+          restartPolicy: Never
           containers:
+          # Label for the running instance inside the cluster pod
           - name: parking-container
+            # Points to our custom compiled image profile
             image: parking:1.0
-            imagePullPolicy: Never
+            # Look inside the local minikube cache instead of pulling from an external registry
+            imagePullPolicy: IfNotPresent
+            # Arguments passed into parking.c (e.g., parking type duration codes)
             args: ["5", "0"]
-
