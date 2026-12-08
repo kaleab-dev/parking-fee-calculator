@@ -1,0 +1,13 @@
+spec:
+  # run this automated calculator check every minute
+  schedule: "*/1 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: parking-container
+            image: parking:1.0
+            imagePullPolicy: Never
+            args: ["5", "0"]
+
