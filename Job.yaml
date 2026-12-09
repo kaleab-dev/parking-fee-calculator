@@ -1,14 +1,44 @@
+# a Job that runs the parking calculator one time with good input, so it should pass
+# says which Kubernetes API version we use for a Job
 apiVersion: batch/v1
+# the type of object, a Job runs the task once and then stops
 kind: Job
 metadata:
+  # the name of the job, we need it to look at the logs
   name: parking-calculation-job
+  # a label to find and group our objects in kubectl commands
+  labels:
+    app: parking-app
 spec:
+  # 0 means do not try again if it fails, so we see the failure right away
+  backoffLimit: 0
+  # description of the pod that runs our container
   template:
     spec:
-      containers:
-      - name: parking-container
-        image: parking:1.0
-        imagePullPolicy: Never
-        args: ["2", "30"]
+      # do not restart the container after the calculation is finished
       restartPolicy: Never
-  backoffLimit: 4
+      # security settings for the whole pod
+      securityContext:
+        # the program must not run as root, this is safer
+        runAsNonRoot: true
+        # normal user with id 65534, the same user as in our Dockerfile
+        runAsUser: 65534
+      containers:
+        # our container with the parking calculator
+        - name: parking-container
+          # the image we built ourselves with docker build
+          image: parking:1.0
+          # use the image on our computer first, do not look on the internet
+          imagePullPolicy: IfNotPresent
+          # the input for parking.c: 2 hours and 30 minutes
+          args: ["2", "30"]
+          # limits for cpu and memory so the container does not use too much
+          resources:
+            # the most it is allowed to use
+            limits:
+              memory: "64Mi"
+              cpu: "250m"
+            # the least it needs to start
+            requests:
+              memory: "16Mi"
+              cpu: "50m"
