@@ -26,6 +26,8 @@ class ParkingAppHandler(BaseHTTPRequestHandler):
 
         if request_path == "/":
             self.render_frontend()
+        elif request_path == "/styles.css":
+            self.render_stylesheet()
         elif request_path == "/calculate":
             self.process_parking_calculation()
         elif request_path == "/metrics":
@@ -41,6 +43,15 @@ class ParkingAppHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/html")
         self.end_headers()
         self.wfile.write(html_content)
+
+    def render_stylesheet(self):
+        """Loads and returns the styles.css stylesheet file to the browser client."""
+        with open("styles.css", "rb") as stylesheet_file:
+            css_content = stylesheet_file.read()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/css")
+        self.end_headers()
+        self.wfile.write(css_content)
 
     def process_parking_calculation(self):
         """Passes browser parameters straight into our local compiled Linux binary container."""

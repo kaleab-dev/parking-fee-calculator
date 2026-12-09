@@ -8,6 +8,18 @@ body {
 h1 {
   font-size: 24px;
 }
+.car {
+  display: block;      
+  margin: 5px auto 0 auto; 
+  width: 100px;
+  height: 100px;
+  padding: 8px;
+  font-size: 16px;
+}
+.car:hover{
+  cursor: pointer;
+  transform: translateY(-0.2rem);
+}
 label {
   display: block;
   margin-top: 15px;
@@ -20,15 +32,28 @@ input {
   box-sizing: border-box;
 }
 button {
-  margin-top: 20px;
+  display: block;      
+  margin: 20px auto 0 auto; 
   padding: 10px 20px;
   font-size: 16px;
+  border-radius: 3px;
   cursor: pointer;
+  background-color: white;
+  border-color: red; 
+  transition: all 0.3s ease; 
 }
-#result {
-  margin-top: 25px;
+button:hover {
+  color: white;
+  background-color: rgb(0, 0, 0);   
+  border-color: red;    
+  transform: translateY(-0.1rem);     
+}
+#result { 
   font-size: 20px;
+  text-align: center;
 }
 .error {
   color: red;
+  text-align: center;
+  display: block;
 }
