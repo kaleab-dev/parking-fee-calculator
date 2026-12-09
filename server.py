@@ -28,6 +28,8 @@ class ParkingAppHandler(BaseHTTPRequestHandler):
             self.render_frontend()
         elif request_path == "/styles.css":
             self.render_stylesheet()
+        elif request_path.endswith("/3d-car.png"):
+            self.render_car_image()
         elif request_path == "/calculate":
             self.process_parking_calculation()
         elif request_path == "/metrics":
@@ -52,6 +54,15 @@ class ParkingAppHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/css")
         self.end_headers()
         self.wfile.write(css_content)
+
+    def render_car_image(self):
+        """Loads and returns the 3d-car.png image asset to the browser client."""
+        with open("3d-car.png", "rb") as image_file:
+            image_content = image_file.read()
+        self.send_response(200)
+        self.send_header("Content-Type", "image/png")
+        self.end_headers()
+        self.wfile.write(image_content)
 
     def process_parking_calculation(self):
         """Passes browser parameters straight into our local compiled Linux binary container."""
