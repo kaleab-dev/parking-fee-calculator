@@ -28,7 +28,7 @@ class ParkingAppHandler(BaseHTTPRequestHandler):
             self.render_frontend()
         elif request_path == "/styles.css":
             self.render_stylesheet()
-        elif request_path.endswith("/3d-car.png"):
+        elif "3d-car" in request_path:   
             self.render_car_image()
         elif request_path == "/calculate":
             self.process_parking_calculation()
