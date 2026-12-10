@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <title>Airport Parking Calculator</title>
   
-  <!-- Links your separate CSS file -->
+
   <link rel="stylesheet" href="styles.css">
 </head>
 
@@ -14,7 +14,6 @@
   <p>Calculates your parking fee based on the amount of time you parked.</p>
   <img src="3d-car.png" alt="" class="car">
 
-  <!-- The two inputs for your application -->
   <label>Hours
     <input type="text" id="hours" value="2">
   </label>
@@ -34,24 +33,23 @@
       var hrs = document.getElementById("hours").value;
       var mins = document.getElementById("minutes").value;
 
-      // 2. Ask our Python server to run the C program via URL params
+      // 2. Ask our Python server to run the C program 
       var url = "/calculate?hrs=" + encodeURIComponent(hrs) +
                 "&mins=" + encodeURIComponent(mins);
 
       fetch(url)
         .then(function (response) { return response.json(); })
-        // Expecting json output format: {"ok": true, "output": "The total amount is 7.00 Euros.\n"}
         .then(function (data) {
           var result = document.getElementById("result");
           result.className = data.ok ? "" : "error";
 
-          // If the C program reported an input validation error, just display the raw text error message
-          if (!data.ok) {
+          //if input is invalid show the raw error text
+          if (!data.ok) {                                       
             result.textContent = data.output;
             return;
           }
 
-          // If successful, just print the clean sentence generated from stdout
+          // If successful just print the sentence generated from stdout
           result.textContent = data.output;
         });
     }
